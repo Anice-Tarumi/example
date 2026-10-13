@@ -1,0 +1,26 @@
+{
+  "title": "Behind the Page",
+  "description": "普通のニュースレターのページを球が転がり落ちる。上のトグル 3 つで仕掛けを切り替え、左・中・右の 3 つのゴール全部に球を入れる。トグルのうち 2 つは奥行きしか動かさないので、2D では何も変わったように見えない。長押しで押した所からページの裏の 3D を覗き、押したままドラッグして視点を回すと、見出しが奥へ引っ込んだり、浮いていたボタンがページ面まで下がったりしているのが見える。球は常に 3D の世界で動き、2D はそれを正面から見た姿にすぎない。",
+  "emoji": "🕵️",
+  "category": "interaction",
+  "tags": [
+    "game",
+    "puzzle",
+    "dom-webgl",
+    "3d",
+    "mouse"
+  ],
+  "variants": [
+    {
+      "id": "play",
+      "label": "Play"
+    },
+    {
+      "id": "slow",
+      "label": "Slow ball"
+    }
+  ],
+  "source": "",
+  "sourceUrl": "",
+  "note": "hold-to-dive の窓（spread.js / input.js / 合成シェーダー）を流用。2D/3D 次元切替パズルの気づき型プロトタイプ"
+}

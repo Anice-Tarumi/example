@@ -1,0 +1,114 @@
+/*
+ * DOM のページが下、キャンバスが上。キャンバスは操作を受けない。
+ * 長押しの判定は DOM で取り、窓が開いている間だけキャンバスに 3D が出る。
+ */
+
+.btp {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fafafb;
+  font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.btp__page {
+  position: absolute;
+  background: #ffffff;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 12px 40px rgba(0, 0, 0, 0.06);
+}
+
+/* 見た目の寸法は faces.js が style で渡す。ここは共通の型だけ */
+.btp__el {
+  position: absolute;
+  display: flex;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.btp__el--scrollbar { padding: 0; }
+
+/* 回る板。幅の変化に 3D の回転と同じくらいの時間をかける */
+.btp__el--plank { transition: left 0.35s ease, width 0.35s ease; }
+
+/* トグル。見た目は faces.js の toggle と同じ。ボタンの既定の飾りを消す */
+.btp__el--toggle {
+  border: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.btp__el--toggle:hover { filter: brightness(0.97); }
+
+.btp__switch {
+  position: absolute;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+
+.btp__switch::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--knob) / 8);
+  left: calc(var(--knob) / 8);
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+
+.btp__switch[data-on]::after { transform: translateX(var(--travel)); }
+
+.btp__thumb {
+  position: absolute;
+  top: 4%;
+  left: 0;
+  right: 0;
+  height: 22%;
+  border-radius: 999px;
+  background: #b9bcc6;
+}
+
+.btp__ball {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffb27a, #ff6a1a 55%, #c94300);
+  will-change: transform;
+}
+
+.btp__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+}
+
+/* ---- 操作の案内 ---- */
+
+.btp__hint b { color: #21a06a; }
+
+.btp__hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  z-index: 310;
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: #6b6f78;
+  pointer-events: none;
+}
+
+/* 狭い画面: 外枠の説明札と歯車が下に出るので、上へ逃がす */
+@media (max-width: 860px) {
+  .btp__hint { top: 64px; bottom: auto; }
+}
