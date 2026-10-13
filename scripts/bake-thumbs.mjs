@@ -78,7 +78,12 @@ for (const slug of slugs) {
      * 選択が待ちに入ったまま時間切れになる。
      */
     if (hint.variant != null) {
-      const select = await page.$('.stage__controls select')
+      /*
+       * パネルが出るのを待つ。example は遅延読み込みなので、networkidle の
+       * 時点ではまだ描かれていないことがある。探して無ければ黙って既定の
+       * 変種のまま撮ってしまう。
+       */
+      const select = await page.waitForSelector('.stage__controls select', { timeout: 10000 }).catch(() => null)
       if (select) await select.selectOption({ index: hint.variant })
       await page.waitForTimeout(300)
     }
