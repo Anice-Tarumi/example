@@ -1,0 +1,42 @@
+{
+  "title": "Hold to Dive",
+  "description": "普段はただの白いサイト。どこでも長押しすると、押した点から窓が開いてページの裏の 3D 空間へ潜る。離すと戻る。DOM が正で、キャンバスは静止中は透明。3D 側は DOM を測って同じ位置に写してあり、射影を平行投影から透視へ行列ごと補間するので、潜り始めの 1 フレーム目は DOM と 1px も変わらない。Space で潜ったまま固定、Esc で戻る。",
+  "emoji": "🕳️",
+  "category": "transitions",
+  "tags": [
+    "dom-webgl",
+    "transition",
+    "postprocess",
+    "shader",
+    "mouse"
+  ],
+  "variants": [
+    {
+      "id": "dive",
+      "label": "Dive"
+    },
+    {
+      "id": "center",
+      "label": "From center"
+    },
+    {
+      "id": "slow",
+      "label": "Slow motion"
+    },
+    {
+      "id": "plain",
+      "label": "No effects"
+    },
+    {
+      "id": "half",
+      "label": "Half way"
+    }
+  ],
+  "source": "Shopify Design",
+  "sourceUrl": "https://www.shopify.design/",
+  "note": "長押し判定は DOM、描画は WebGL。押下点・ボタン除外・固定の切替は元サイトの押下ハンドラ（mousedown / mouseup / Space / Esc）に倣う",
+  "thumb": {
+    "variant": 4,
+    "wait": 3000
+  }
+}

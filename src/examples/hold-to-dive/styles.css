@@ -1,0 +1,330 @@
+/*
+ * DOM が下、キャンバスが上。**キャンバスは操作を受けない。**
+ * 長押しの判定もスクロールも DOM に任せる。キャンバスは静止中は透明で、
+ * 窓が開いている間だけ上に絵が出る。
+ */
+
+.htd {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+  color: #0b0b0c;
+  font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  /* 文字の大きさはステージ幅で決める。サイドバーのぶん vw はずれる */
+  container-type: inline-size;
+  /* 長押しで文字が選択されたり、OS のメニューが出たりしないように */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.htd__scroll {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.htd__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.htd__page {
+  padding: 0 clamp(16px, 4cqi, 56px);
+}
+
+.htd a { color: inherit; text-decoration: none; }
+
+/* ---- header ---- */
+
+.htd__header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 76px;
+}
+
+.htd__logo {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.htd__nav {
+  display: flex;
+  gap: 22px;
+  margin-left: auto;
+  font-size: 14px;
+}
+
+.htd__nav a:hover { opacity: 0.55; }
+
+.htd__cta {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #0b0b0c;
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---- hero ---- */
+
+.htd__hero {
+  padding: clamp(48px, 9cqi, 120px) 0 clamp(56px, 10cqi, 140px);
+}
+
+.htd__kicker {
+  margin: 0 0 18px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: #6b6b70;
+}
+
+.htd__headline {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(36px, 10cqi, 168px);
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+}
+
+/*
+ * 見出しは 1 行ずつ板にする。**折り返させない。** 折り返すと 1 要素に行が
+ * 2 本でき、canvas に描く 1 行と合わなくなる。
+ */
+.htd__headline span {
+  display: block;
+  white-space: nowrap;
+}
+
+.htd__lead {
+  max-width: 30em;
+  margin: 28px 0 0;
+  font-size: clamp(16px, 1.6cqi, 21px);
+  line-height: 1.5;
+  color: #2a2a2e;
+}
+
+.htd__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 36px 0 0;
+  padding: 9px 16px 9px 12px;
+  border: 1px solid #d7d7dc;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #3a3a40;
+}
+
+.htd__hint-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2b6dff;
+  box-shadow: 0 0 0 4px rgba(43, 109, 255, 0.16);
+  animation: htd-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes htd-pulse {
+  50% { box-shadow: 0 0 0 7px rgba(43, 109, 255, 0.05); }
+}
+
+/* ---- work ---- */
+
+.htd__label {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-top: 1px solid #e3e3e7;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b6b70;
+}
+
+.htd__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(14px, 2cqi, 28px);
+  padding: 12px 0 0;
+}
+
+/* 絵の箱は 4:3 固定。canvas の絵と同じ比にして、切り抜きを起こさない */
+.htd__art {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #eee;
+}
+
+.htd__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.htd__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 2px 0;
+}
+
+.htd__meta h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.htd__meta p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #6b6b70;
+}
+
+/* ---- about ---- */
+
+.htd__about {
+  padding: clamp(80px, 12cqi, 160px) 0 clamp(56px, 8cqi, 110px);
+}
+
+.htd__statement {
+  max-width: 22em;
+  margin: 0;
+  font-size: clamp(24px, 3.6cqi, 46px);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+.htd__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin: clamp(48px, 7cqi, 88px) 0 0;
+}
+
+.htd__stats dt {
+  font-size: clamp(40px, 6cqi, 80px);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.htd__stats dd {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #6b6b70;
+}
+
+/* ---- footer ---- */
+
+.htd__footer {
+  padding: clamp(60px, 10cqi, 140px) 0 40px;
+  border-top: 1px solid #e3e3e7;
+}
+
+.htd__big {
+  margin: 0;
+  font-size: clamp(36px, 10cqi, 168px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+}
+
+.htd__big span {
+  display: block;
+  white-space: nowrap;
+}
+
+.htd__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 40px;
+  font-size: 13px;
+  color: #6b6b70;
+}
+
+/*
+ * ---- 固定ボタン（元サイトのカプセルに当たる） ----
+ * 下の中央に置く。右下はパラメータの面、左下は説明札に隠れる。
+ */
+
+.htd__dive {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #0b0b0c;
+  color: #fff;
+  font: 600 13px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  transition: background 0.2s, color 0.2s;
+}
+
+.htd.is-locked .htd__dive {
+  background: #fff;
+  color: #0b0b0c;
+}
+
+.htd__dive kbd {
+  margin-left: 8px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.16);
+  font: inherit;
+  font-size: 11px;
+}
+
+.htd.is-locked .htd__dive kbd { background: rgba(0, 0, 0, 0.08); }
+
+@container (max-width: 720px) {
+  .htd__nav { display: none; }
+  .htd__cta { margin-left: auto; }
+  .htd__grid { grid-template-columns: repeat(2, 1fr); }
+  .htd__stats { grid-template-columns: 1fr; }
+  .htd__foot { flex-direction: column; }
+}
+
+@container (max-width: 480px) {
+  .htd__grid { grid-template-columns: 1fr; }
+  .htd__cta { display: none; }
+}
+
+/*
+ * 狭い画面はショーケースの外枠が変わる（左上にメニュー、下に説明札と歯車）。
+ * 固定ボタンは右上へ逃がし、ヘッダーの CTA は畳む。ロゴはメニューの右へずらす。
+ * 判定は外枠と同じく画面幅で取る（ExampleLayout の NARROW = 860）。
+ */
+@media (max-width: 860px) {
+  .htd__dive {
+    top: 14px;
+    right: 14px;
+    bottom: auto;
+    left: auto;
+    transform: none;
+  }
+  .htd__cta { display: none; }
+  .htd__header { padding-left: 40px; }
+}
+
+/* キーボードの無い端末にキーの案内は出さない */
+@media (hover: none) {
+  .htd__dive kbd { display: none; }
+}
