@@ -1,0 +1,57 @@
+{
+  "title": "Pixel Diorama",
+  "description": "3D のジオラマを小さく描いてから整数倍で広げ、深度と法線から縁取りを引き、62 色のパレットと格子模様のディザで塗り直してピクセルアートにする。処理の順番が見た目を決める（線は拡大より前に引くからドットになる）。Variant で普通の 3D から処理を 1 つずつ足していける。長押しでシオンがピュルテくんにミストを吹き、浴びた分だけ足もとに花が咲く。クリック / WASD で歩き回り、E でベンチに座る・立つ、電車の床のミストを取る。",
+  "emoji": "🚃",
+  "category": "postprocess",
+  "tags": [
+    "pixel-art",
+    "outline",
+    "palette",
+    "dither",
+    "vrm",
+    "character-controller",
+    "pathfinding",
+    "web-audio"
+  ],
+  "variants": [
+    {
+      "id": "plain",
+      "label": "0 Plain 3D"
+    },
+    {
+      "id": "lowres",
+      "label": "1 Low-res render"
+    },
+    {
+      "id": "nearest",
+      "label": "2 Nearest upscale"
+    },
+    {
+      "id": "silhouette",
+      "label": "3 Silhouette line"
+    },
+    {
+      "id": "crease",
+      "label": "4 Crease line"
+    },
+    {
+      "id": "palette",
+      "label": "5 Palette (62)"
+    },
+    {
+      "id": "dither",
+      "label": "6 Bayer dither"
+    },
+    {
+      "id": "final",
+      "label": "7 Glow (final)"
+    }
+  ],
+  "source": "Pixel Art Lightning Farm（描き方。MIT）",
+  "sourceUrl": "https://github.com/iamtechartist/pixel-art-lightning-farm",
+  "note": "SINN PURETÉ の連作（自社）の 1 作から移植。シオン（VRM）・ピュルテくん・ミストの商品は自社の素材",
+  "thumb": {
+    "wait": 11000,
+    "after": 400
+  }
+}
