@@ -14,9 +14,10 @@ export const SPOTS = {
   seatYaw: FACING + CAST.shion.yaw,
   /** 立ち上がった所（ベンチの前）。高さは床に合わせる */
   stand: onBench(0.2, 0.085),
-  /** 電車の床の商品（模型の表面を拾って決めた。pixelView.tsx の __pxdPick）と、取りに行くときに立つ所（ホームの奥の端） */
-  product: new Vector3(-0.2, 0.432, -0.05),
-  pick: new Vector3(-0.2, 0.27, 0.05),
+  /** 電車の床の商品（模型の表面を拾って決めた。pixelView.tsx の __pxdPick）と、取りに行くときに立つ所（ホームの奥の端）。
+   *  シオン（約 1.5 m）の腕が届くよう、商品は床の上で手前（z -0.05 → -0.03）、立つ所は端ぎりぎり（z 0.05 → 0.04）に寄せた */
+  product: new Vector3(-0.2, 0.426, -0.03),
+  pick: new Vector3(-0.2, 0.27, 0.04),
 }
 export const MOVE = {
   mode: 'sit',

@@ -2,24 +2,20 @@
 import { CylinderGeometry, Euler, Group, MathUtils, Mesh, MeshStandardMaterial, Object3D, Quaternion, Vector3 } from 'three'
 import { MOVE, SPOTS } from './shionMove'
 import { HIPS_REST, poseStand, rememberPose, restorePose } from './shionStand'
-import { LIVE, num } from './stage'
+import { CAST, LIVE, num } from './stage'
 import { SPRAY } from './usePressControls'
 
 /** ドットにすると顔が潰れるので: 頭を少し大きく（ドット絵の誇張）、顔は暗くしすぎない、顔を上げてピュルテくんへ向ける */
 export const FACE = { scale: num('hs', 1.2), dim: num('fk', 0.85), pitch: num('hp', -0.22), yaw: num('hy', -0.3) }
 /** 顔と髪のメッシュ（Tripo 由来の VRM。名前は読み込んで確かめた） */
 export const FACE_MESH = /^(head_00036001$|Hair$)/
-/** シオンの右腕（VRM の正規化した骨の回転。ラジアン）: ミストを向ける形 */
-export const ARM = {
-  upper: [num('ua_x', 0), num('ua_y', 0.45), num('ua_z', 0.15)],
-  lower: [num('la_x', 0), num('la_y', 0.9), num('la_z', -0.25)],
-}
+/** ミストを吹く右腕: 肩から体の前へ腕を出す。座る動きの胴の向きに左右されないよう、場面の向きから的を決める。
+ *  toward = 体の正面からピュルテくんの頭の方へ寄せる割合、down = 下へ傾ける角度（ラジアン）、stretch = 腕の長さのどこまで伸ばすか */
+export const ARM = { toward: num('at', 0.35), down: num('ad', 0.12), stretch: num('as', 0.93) }
 
-/** 商品へ手を伸ばす右腕: 腕を少し下げてから（Z 回り）前へ回す（Y 回り）＝ 腰の高さで前へ。肘は少し曲げる */
-const REACH = {
-  upper: new Quaternion().setFromEuler(new Euler(0, 1.25, 0)).multiply(new Quaternion().setFromEuler(new Euler(0, 0, 0.6))),
-  lower: new Quaternion().setFromEuler(new Euler(0, 0.3, 0)),
-}
+/** 商品へ手を伸ばす右腕: 手のひらの中心を商品の握る所（底から 7 cm。TrainProduct.jsx の GRIP）へ。
+ *  lean = 前かがみ（spine と chest のそれぞれの X 回り。ラジアン）、stretch = 腕の長さのどこまで伸ばすか（1 で伸び切り。肘が反らないよう手前で止める） */
+const REACH = { grip: 0.07, lean: num('rl', 0.3), stretch: 0.98 }
 
 /** シオンの読み込み後: 色を下げる・髪の揺れを止める */
 export function prepShion(vrm) {
@@ -49,17 +45,14 @@ export function poseShion(vrm, dt) {
   SPRAY.w = MathUtils.damp(SPRAY.w, SPRAY.on ? 1 : 0, SPRAY.on ? 9 : 4, dt)
   restorePose(vrm)
   poseStand(vrm)
-  const set = (name, r) => {
-    const n = vrm.humanoid.getNormalizedBoneNode(name)
-    if (n)
-      n.quaternion.slerp(qa.setFromEuler(ea.set(r[0], r[1], r[2])), SPRAY.w)
+  if (SPRAY.w > 0.001) {
+    // 座る動きの右肩のすくみと手首の反りを、吹いている間は戻す
+    for (const name of ['rightShoulder', 'rightHand'])
+      vrm.humanoid.getNormalizedBoneNode(name)?.quaternion.slerp(qa.identity(), SPRAY.w)
+    aimArm(vrm, SPRAY.w, 0, ARM.stretch, sprayAt)
   }
-  set('rightUpperArm', ARM.upper)
-  set('rightLowerArm', ARM.lower)
-  if (MOVE.reach > 0) {
-    vrm.humanoid.getNormalizedBoneNode('rightUpperArm')?.quaternion.slerp(REACH.upper, MOVE.reach)
-    vrm.humanoid.getNormalizedBoneNode('rightLowerArm')?.quaternion.slerp(REACH.lower, MOVE.reach)
-  }
+  if (MOVE.reach > 0)
+    aimArm(vrm, MOVE.reach, REACH.lean, REACH.stretch, gripAt)
   gripFingers(vrm)
   // 座っているときだけ、顔を上げてピュルテくんへ向ける
   const sit = 1 - MOVE.stand
@@ -74,6 +67,72 @@ export function poseShion(vrm, dt) {
   holdBottle(vrm)
   vrm.humanoid.getRawBoneNode('hips')?.getWorldPosition(LIVE.hips)
   rememberPose(vrm)
+}
+
+/** 右腕の手のひらを的へ向ける（k = 寄せる度合い 0〜1、lean = 前かがみ、at = 的を決める関数）。上腕と前腕の 2 本で解く:
+ *  肩から的までの長さで肘の曲げを決め（余弦定理）、曲げた腕の手先が的を向くよう上腕を回す。肘は +Y 回りで前へ曲がる（正規化した骨。T ポーズで右腕は -X） */
+const vS = new Vector3(), vE = new Vector3(), vH = new Vector3(), vF = new Vector3(), vT = new Vector3(), vL = new Vector3()
+const qp = new Quaternion(), qu = new Quaternion(), ql = new Quaternion()
+function aimArm(vrm, k, lean, stretch, at) {
+  const h = vrm.humanoid
+  const up = h.getNormalizedBoneNode('rightUpperArm'), lo = h.getNormalizedBoneNode('rightLowerArm')
+  const hand = h.getNormalizedBoneNode('rightHand'), mid = h.getNormalizedBoneNode('rightMiddleProximal')
+  if (!up || !lo || !hand)
+    return
+  for (const name of ['spine', 'chest'])
+    h.getNormalizedBoneNode(name)?.quaternion.multiply(qa.setFromEuler(ea.set(lean * k, 0, 0)))
+  up.parent.updateWorldMatrix(true, false)
+  up.getWorldPosition(vS)
+  lo.getWorldPosition(vE)
+  const l1 = vS.distanceTo(vE), l2 = vE.distanceTo(palmOf(hand, mid, vH))
+  at(vS, l1 + l2, vT).sub(vS)
+  const d = Math.min(vT.length(), (l1 + l2) * stretch)
+  const bend = Math.PI - Math.acos(MathUtils.clamp((l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2), -1, 1))
+  ql.setFromEuler(ea.set(0, bend, 0))
+  vL.set(-l1 - l2 * Math.cos(bend), 0, l2 * Math.sin(bend)).normalize()
+  up.parent.getWorldQuaternion(qp).invert()
+  qu.setFromUnitVectors(vL, vF.copy(vT).normalize().applyQuaternion(qp))
+  // 手のひらは前腕の延長線から外れているので、解いた形で手のひらを測り、上腕の向きを 2 回直す
+  q0u.copy(up.quaternion)
+  q0l.copy(lo.quaternion)
+  up.quaternion.copy(qu)
+  lo.quaternion.copy(ql)
+  for (let i = 0; i < 2; i++) {
+    up.updateWorldMatrix(false, true)
+    palmOf(hand, mid, vH).sub(vS).applyQuaternion(qp).normalize()
+    up.quaternion.premultiply(qa.setFromUnitVectors(vH, vF))
+  }
+  // 肘を下・やや外へ向ける: 肩から手のひらへの軸の周りで上腕をひねる（手のひらの位置は変わらない）
+  up.updateWorldMatrix(false, true)
+  palmOf(hand, mid, vH).sub(vS).normalize()
+  lo.getWorldPosition(vE).sub(vS)
+  vE.addScaledVector(vH, -vE.dot(vH))
+  vF.set(-Math.cos(MOVE.yaw), 0, Math.sin(MOVE.yaw)).multiplyScalar(0.5).add(vD.set(0, -1, 0))
+  vF.addScaledVector(vH, -vF.dot(vH))
+  if (vE.lengthSq() > 1e-12 && vF.lengthSq() > 1e-12) {
+    const twist = Math.atan2(vD.crossVectors(vE, vF).dot(vH), vE.dot(vF))
+    up.quaternion.premultiply(qa.setFromAxisAngle(vH.applyQuaternion(qp), twist))
+  }
+  qu.copy(up.quaternion)
+  up.quaternion.copy(q0u).slerp(qu, k)
+  lo.quaternion.copy(q0l).slerp(ql, k)
+}
+const q0u = new Quaternion(), q0l = new Quaternion()
+/** 商品の握る所 */
+const gripAt = (_s, _len, out) => out.copy(SPOTS.product).setY(SPOTS.product.y + REACH.grip * CAST.shion.height / 1.5)
+/** ミストを吹く手の的: 肩から、体の正面とピュルテくんの頭の方の間へ、少し下げて、腕の長さの stretch 倍 */
+const vD = new Vector3()
+const sprayAt = (s, len, out) => {
+  vD.set(LIVE.head.x - s.x, 0, LIVE.head.z - s.z).normalize()
+  out.set(Math.sin(MOVE.yaw), 0, Math.cos(MOVE.yaw)).lerp(vD, ARM.toward).normalize()
+  out.multiplyScalar(Math.cos(ARM.down)).setY(-Math.sin(ARM.down))
+  return out.multiplyScalar(len * ARM.stretch).add(s)
+}
+/** 手のひらの中心（手首と中指の付け根の間）。holdBottle と同じ所 */
+const vM = new Vector3()
+function palmOf(hand, mid, out) {
+  hand.getWorldPosition(out)
+  return mid ? out.lerp(mid.getWorldPosition(vM), 0.6) : out
 }
 
 /** 右手の指を、ボトルを握る形に曲げる（正規化した骨は T ポーズで指が -X、手のひらが下。+Z 回りで手のひら側へ曲がる）。
