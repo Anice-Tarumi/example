@@ -23,7 +23,7 @@ export const BENCH_MID = onBench(0.16, 0)
 export const CAST = {
   purete: { at: onBench(num('pu', 0.08), num('pv', 0.0)), height: num('ph', 0.09) },
   /** yaw = 座っているとき、ベンチの向きからピュルテくんの方へ体を回す角度（ラジアン） */
-  shion: { at: onBench(num('su', 0.2), num('sv', 0.0), num('sy', -0.092)), height: num('sh', 0.3), yaw: num('syaw', -0.35) },
+  shion: { at: onBench(num('su', 0.2), num('sv', 0.0), num('sy', -0.110)), height: num('sh', 0.281), yaw: num('syaw', -0.35) },
 }
 export const LAMP_AT = new Vector3(0.3, 0.66, 0.1)
 /** 毎フレーム書き換える点: ボトルの口（シオンの手）、ピュルテくんの頭。

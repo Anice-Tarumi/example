@@ -60,7 +60,12 @@ Variant で、普通の 3D からこの処理を 1 つずつ足していける�
 - `assets/diorama.glb` — Tripo の模型から 2 人を切り取り、紫の跡の面を消して穴を埋め、Draco で圧縮（6.7MB → 1.6MB）。
   drei の `useGLTF` が解く（解読の部品は CDN）。
 - `assets/ground.json` — 模型に真上から光線を当てて作った、歩ける所と床の高さの格子（0.008 刻み）。
-- `assets/shion.vrm`・`sit-idle.vrma` — 相棒キャラ 雲井シオン（VRM 1.0）と座って待つ動き。
+- `assets/shion.vrm` — 相棒キャラ 雲井シオン（VRM 1.0）。完成版（63.9MB）のテクスチャを 4096 PNG → 2048 JPEG にした軽量版（10.5MB）。
+  利用条件（VRM の meta）: 作者 taru／アバター利用は作者のみ／改変禁止／クレジット必要。
+- `assets/sit-bench.vrma` — ベンチに座って待つ動き（台に腰掛けて両手を座面につき、足を交互にぶらぶら。約 3.9 秒のループ）。
+  出どころ: Mixamo「Sitting」（Little Girl Sitting On A Bench Swinging Her Legs）を VRMA に変換。
+  作品の中での使用は可、**ファイル単体の再配布は不可**という理解（公式の規約ページは未確認）。
+  座面は腰の約 14cm 下（シオンで約 0.665m）。`stage.js` の `sy` で座面に乗せている。
 - `assets/mist-orange.glb` — HOUSE OF ヘア&ボディミスト PISTACHIO ORANGE（実寸）。
 - `purete-kun/` — ピュルテくんの部品一式（sinn-purete の packages/purete-kun を JS にしたもの）。
 - `pixelPipeline.js` は Pixel Art Lightning Farm（MIT）の移植。`LICENSE-pixel-pipeline.txt`。

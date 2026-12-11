@@ -5,11 +5,11 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm'
 import { VRMAnimationLoaderPlugin, createVRMAnimationClip } from '@pixiv/three-vrm-animation'
 import shionUrl from './assets/shion.vrm?url'
-import sitIdleUrl from './assets/sit-idle.vrma?url'
+import sitBenchUrl from './assets/sit-bench.vrma?url'
 
 /** 相棒キャラ 雲井シオン（Charakuru で作った VRM 1.0）と、座って待つ動き（VRMA） */
 export const SHION_SRC = shionUrl
-export const SHION_SIT_SRC = sitIdleUrl
+export const SHION_SIT_SRC = sitBenchUrl
 
 /** シオンを読み込んで置く。height = 立ったときの身長（場面の単位）に合わせて大きさを変える。motion = VRMA（無ければ T ポーズのまま） */
 /** onFrame = 毎フレーム、動き（VRMA）を当てた後・VRM に反映する前に呼ぶ（腕だけ別のポーズにするなど） */

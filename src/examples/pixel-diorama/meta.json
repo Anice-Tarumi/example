@@ -49,7 +49,7 @@
   ],
   "source": "Pixel Art Lightning Farm（描き方。MIT）",
   "sourceUrl": "https://github.com/iamtechartist/pixel-art-lightning-farm",
-  "note": "SINN PURETÉ の連作（自社）の 1 作から移植。シオン（VRM）・ピュルテくん・ミストの商品は自社の素材",
+  "note": "SINN PURETÉ の連作（自社）の 1 作から移植。シオン（VRM）・ピュルテくん・ミストの商品は自社の素材。座る動きは Mixamo を VRMA に変換したもの（ファイル単体の再配布は不可）",
   "thumb": {
     "wait": 11000,
     "after": 400

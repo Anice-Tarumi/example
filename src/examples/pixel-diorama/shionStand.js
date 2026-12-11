@@ -79,4 +79,17 @@ export function poseStand(vrm) {
   arm('rightUpperArm', -1, -GAIT.arm * w * sin)
   to('leftLowerArm', 0, -GAIT.elbow)
   to('rightLowerArm', 0, GAIT.elbow)
+  // 肩・手首: 座る動きは座面に手をつくので肩をすくめ、手首を大きく反らせている。立てば回転なしへ
+  to('leftShoulder', 0)
+  to('rightShoulder', 0)
+  to('leftHand', 0)
+  to('rightHand', 0)
+  // 左手の指: 座面についた形から、軽く曲げた形へ（左手は -Z 回りで手のひら側へ曲がる）。右手はボトルを握る形を後で当てる
+  for (const f of ['Index', 'Middle', 'Ring', 'Little'])
+    JOINTS.forEach((j, i) => to(`left${f}${j}`, 0, 0, -RELAX[i]))
+  for (const j of ['Metacarpal', 'Proximal', 'Distal'])
+    to(`leftThumb${j}`, 0)
 }
+const JOINTS = ['Proximal', 'Intermediate', 'Distal']
+/** 立っているときの左手の指の曲げ（ラジアン。付け根・中・先） */
+const RELAX = [0.25, 0.35, 0.2]

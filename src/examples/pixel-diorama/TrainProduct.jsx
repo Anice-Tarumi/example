@@ -12,8 +12,8 @@ import { CAST } from './stage'
 import mistOrangeUrl from './assets/mist-orange.glb?url'
 
 const SRC = mistOrangeUrl
-/** 場面で 1 m がいくつか（シオンの身長 0.3 = 約 1.6 m） */
-const M = CAST.shion.height / 1.6
+/** 場面で 1 m がいくつか（シオンの身長 0.281 = 約 1.5 m） */
+const M = CAST.shion.height / 1.5
 /** 握る所（底から 7 cm）と吹き口（握る所から。+Z を向く前提） */
 const GRIP = 0.07
 const NOZZLE = [0, 0.077, 0.012]
