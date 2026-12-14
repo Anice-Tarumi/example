@@ -1,0 +1,22 @@
+{
+  "title": "Blurred Reflection",
+  "description": "踊るシオンと、頭に乗ったピュルテくんが、床にぼけて映り込む。着地のたびにシオンの足もとから虹の輪が広がる。長押しすると輪が足もとへ吸い込まれてシオンがしゃがんでため、離すとシオンが跳び、輪はぶわんと広がってから元の所へ戻る。床は three.js の webgpu_reflection_blurred（reflector＋hashBlur）を R3F + WebGPURenderer に移したもの。",
+  "emoji": "🪞",
+  "category": "materials",
+  "tags": [
+    "webgpu",
+    "tsl",
+    "reflection",
+    "blur",
+    "vrm",
+    "ik",
+    "interaction"
+  ],
+  "source": "three.js examples（webgpu_reflection_blurred。MIT）",
+  "sourceUrl": "https://threejs.org/examples/#webgpu_reflection_blurred",
+  "note": "WebGPURenderer を使う。WebGPU の無いブラウザでは three が WebGL2 に切り替えて描く。ダンスは長生万屋「VRMA 77個詰合せ」（CC0。生成 AI で作られた動き）の 1 本。ピュルテくんの毛・目は purete-kun の GLSL を TSL に移したもの（pureteWebGPU.js。正本は sinn-purete、式を変えたら合わせる）",
+  "thumb": {
+    "wait": 8000,
+    "after": 400
+  }
+}
