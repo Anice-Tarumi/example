@@ -260,7 +260,8 @@ export function createController(poser, field) {
         const f = feet[i]
         sd.foot.getWorldPosition(_v)
         if (sd.toes) _v.add(sd.toes.getWorldPosition(_w)).multiplyScalar(0.5)
-        const footY = sd.foot.getWorldPosition(_w).y
+        // 足首の高さは、シオンを持ち上げた分（ShionDancer）を引いて比べる（しきい値は持ち上げる前に測った）
+        const footY = sd.foot.getWorldPosition(_w).y - vrm.scene.position.y
         // 着地: 踊っている間だけ拾う（しゃがみ・ジャンプの間は拾わない）
         if (st.phase === 'dance' && st.w < 0.05 && f.ready) {
           if (footY > STEP_UP) f.armed = true

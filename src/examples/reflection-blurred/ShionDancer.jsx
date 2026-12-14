@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
-import { AnimationMixer, LoopOnce } from 'three'
+import { AnimationMixer, LoopOnce, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MToonMaterialLoaderPlugin, VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm'
 import { MToonNodeMaterial } from '@pixiv/three-vrm/nodes'
@@ -15,6 +15,48 @@ const SHION_TONE = 0.5
 const FADE = 0.8
 /** 腰の水平移動のうち「移動」とみなす遅い動き（この秒数の移動平均） */
 const TRAVEL_WINDOW = 1.6
+
+/**
+ * 踊っている間の靴の底の高さ（接地している時）。シオンの VRM は踊ると靴の底が原点より約 7 cm 下に来る。
+ * 立ち姿勢（T ポーズ）では足の向きが違い、さらに 7 cm 下になるので、立ち姿勢では測れない。
+ * 踊りを 0.5 秒刻みで当て、各瞬間の「足・つま先の骨に付いた頂点の一番低い点」の真ん中の値を返す
+ */
+function danceSoleHeight(vrm, mixer, action, duration) {
+  const feet = new Set(['leftFoot', 'rightFoot', 'leftToes', 'rightToes'].map((n) => vrm.humanoid.getRawBoneNode(n)).filter(Boolean))
+  // 足の骨にいちばん強く付いている頂点を拾っておく
+  const parts = []
+  vrm.scene.traverse((o) => {
+    if (!o.isSkinnedMesh || !o.visible) return
+    const { position: pos, skinIndex, skinWeight } = o.geometry.attributes
+    const isFoot = o.skeleton.bones.map((b) => feet.has(b))
+    const ids = []
+    for (let i = 0; i < pos.count; i++) {
+      let best = 0
+      for (let k = 1; k < 4; k++) if (skinWeight.getComponent(i, k) > skinWeight.getComponent(i, best)) best = k
+      if (isFoot[skinIndex.getComponent(i, best)]) ids.push(i)
+    }
+    if (ids.length) parts.push({ mesh: o, ids })
+  })
+  if (!parts.length || !duration) return 0
+  const v = new Vector3()
+  const lows = []
+  action.play()
+  for (let t = 0; t < duration; t += 0.5) {
+    mixer.setTime(t)
+    vrm.humanoid.update()
+    vrm.scene.updateMatrixWorld(true)
+    let min = Infinity
+    for (const { mesh, ids } of parts) {
+      mesh.skeleton.update()
+      for (const i of ids) min = Math.min(min, mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld).y)
+    }
+    lows.push(min)
+  }
+  action.stop()
+  mixer.setTime(0)
+  lows.sort((x, y) => x - y)
+  return lows[Math.floor(lows.length / 2)]
+}
 
 /**
  * ダンスの移動を消す。腰の水平位置から遅い動き（移動平均）を引き、その場の揺れ・ステップだけ残す。
@@ -107,6 +149,8 @@ export function ShionDancer({ onLoad, onPose }) {
       const clip = vrmAnimation && createVRMAnimationClip(vrmAnimation, vrm)
       if (clip) removeTravel(clip, vrm.humanoid.getNormalizedBoneNode('hips').name)
       const actions = clip ? [mixer.clipAction(clip), mixer.clipAction(clip.clone())] : []
+      // 踊ると靴の底が床より約 7 cm 下に来る（そのままだと踊り・しゃがみとも足が床に埋まる）。測ってその分持ち上げる
+      if (clip) vrm.scene.position.y = -danceSoleHeight(vrm, mixer, actions[0], clip.duration)
       for (const a of actions) {
         a.setLoop(LoopOnce, 1)
         a.clampWhenFinished = true
